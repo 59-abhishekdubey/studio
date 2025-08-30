@@ -9,6 +9,7 @@ const getSamplePosts = (): Post[] => {
   const sampleAuthor: UserProfile = {
     uid: 'sample-author-id',
     displayName: 'Jane Doe',
+    email: 'jane@example.com',
     photoURL: 'https://picsum.photos/100/100',
     bio: 'A passionate writer and tech enthusiast.'
   };
@@ -60,27 +61,29 @@ async function getPosts() {
     const querySnapshot = await getDocs(postsQuery);
     
     if (querySnapshot.empty) {
+      // No posts in the database, return sample posts for a better first-run experience.
       return getSamplePosts();
     }
 
     const posts: Post[] = [];
 
     for (const docSnapshot of querySnapshot.docs) {
-      const postData = docSnapshot.data() as Post;
+      const postData = docSnapshot.data() as Omit<Post, 'id' | 'author'>;
       const userDocRef = doc(db, "users", postData.authorId);
       const userDoc = await getDoc(userDocRef);
-      const author = userDoc.exists() ? (userDoc.data() as UserProfile) : { displayName: "Anonymous", photoURL: "", uid: postData.authorId, bio: '' };
+      const author = userDoc.exists() ? (userDoc.data() as UserProfile) : { displayName: "Anonymous", photoURL: "", uid: postData.authorId, bio: '', email: '' };
       
       posts.push({
         ...postData,
         id: docSnapshot.id,
         author,
-      });
+      } as Post);
     }
     
     return posts;
   } catch (error) {
-    console.error("Error fetching posts, returning sample posts:", error);
+    console.error("Error fetching posts, returning sample posts as a fallback:", error);
+    // This catch block handles cases where Firestore is unreachable (e.g., security rules, network issues)
     return getSamplePosts();
   }
 }
