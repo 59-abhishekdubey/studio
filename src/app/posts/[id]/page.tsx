@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { format } from 'date-fns';
 import { PostView } from "@/components/post-view";
+import { MarkdownRenderer } from "@/components/markdown-renderer";
 
 async function getPost(id: string) {
     const postDocRef = doc(db, "posts", id);
@@ -70,11 +71,11 @@ export default async function PostPage({ params }: { params: { id: string } }) {
                 </div>
             )}
             
-            <div className="prose prose-lg dark:prose-invert max-w-none mb-12" style={{ whiteSpace: 'pre-wrap' }}>
-                {post.content}
+            <div className="mb-12">
+              <MarkdownRenderer>{post.content}</MarkdownRenderer>
             </div>
 
-            <PostView postId={post.id} postAuthorId={post.authorId} initialLikes={post.likes} />
+            <PostView postId={post.id} postAuthorId={post.authorId} initialLikes={post.likes} postTitle={post.title} />
         </article>
     );
 }

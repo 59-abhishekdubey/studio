@@ -22,14 +22,16 @@ import { db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Separator } from "./ui/separator";
+import { ShareButtons } from "./share-buttons";
 
 interface PostViewProps {
   postId: string;
   postAuthorId: string;
   initialLikes: string[];
+  postTitle: string;
 }
 
-export function PostView({ postId, postAuthorId, initialLikes }: PostViewProps) {
+export function PostView({ postId, postAuthorId, initialLikes, postTitle }: PostViewProps) {
   const { user } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
@@ -51,8 +53,11 @@ export function PostView({ postId, postAuthorId, initialLikes }: PostViewProps) 
 
   return (
     <div>
-        <div className="flex items-center justify-between mb-8">
-            <LikeButton postId={postId} initialLikes={initialLikes} />
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8">
+            <div className="flex items-center gap-4">
+                <LikeButton postId={postId} initialLikes={initialLikes} />
+                <ShareButtons title={postTitle} />
+            </div>
             {isAuthor && (
                 <div className="flex items-center space-x-2">
                     <Button asChild variant="outline" size="sm">

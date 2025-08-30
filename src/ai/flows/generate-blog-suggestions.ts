@@ -35,9 +35,7 @@ const generateBlogSuggestionsPrompt = ai.definePrompt({
   name: 'generateBlogSuggestionsPrompt',
   input: {schema: GenerateBlogSuggestionsInputSchema},
   output: {schema: GenerateBlogSuggestionsOutputSchema},
-  prompt: `You are a blog post idea generator.  Given the following prompt, generate a list of blog post suggestions.
-
-Prompt: {{{prompt}}}`,
+  prompt: `You are a blog post idea generator.  Given the following prompt, generate a list of blog post suggestions.\n\nPrompt: {{{prompt}}}`,
 });
 
 const generateBlogSuggestionsFlow = ai.defineFlow(
