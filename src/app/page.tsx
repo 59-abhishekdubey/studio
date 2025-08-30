@@ -1,29 +1,85 @@
 import { PostCard } from "@/components/post-card";
 import { db } from "@/lib/firebase";
 import type { Post, UserProfile } from "@/lib/types";
-import { collection, getDocs, doc, getDoc, query, orderBy, limit } from "firebase/firestore";
+import { collection, getDocs, doc, getDoc, query, orderBy, limit, Timestamp } from "firebase/firestore";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
-async function getPosts() {
-  const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(20));
-  const querySnapshot = await getDocs(postsQuery);
-  const posts: Post[] = [];
+const getSamplePosts = (): Post[] => {
+  const sampleAuthor: UserProfile = {
+    uid: 'sample-author-id',
+    displayName: 'Jane Doe',
+    photoURL: 'https://picsum.photos/100/100',
+    bio: 'A passionate writer and tech enthusiast.'
+  };
 
-  for (const docSnapshot of querySnapshot.docs) {
-    const postData = docSnapshot.data() as Post;
-    const userDocRef = doc(db, "users", postData.authorId);
-    const userDoc = await getDoc(userDocRef);
-    const author = userDoc.exists() ? (userDoc.data() as UserProfile) : { displayName: "Anonymous", photoURL: "" };
+  return [
+    {
+      id: '1',
+      title: 'The Future of AI in Web Development',
+      content: 'Artificial Intelligence is rapidly changing the landscape of web development. From AI-powered code assistants to automated testing, we explore the exciting possibilities that lie ahead.',
+      author: sampleAuthor,
+      authorId: sampleAuthor.uid,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
+      likes: [],
+      imageUrl: 'https://picsum.photos/600/400?random=1'
+    },
+    {
+      id: '2',
+      title: 'A Deep Dive into Modern CSS',
+      content: 'CSS has evolved significantly over the years. This post covers modern techniques like Grid, Flexbox, and custom properties that will level up your styling game.',
+      author: sampleAuthor,
+      authorId: sampleAuthor.uid,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
+      likes: [],
+      imageUrl: 'https://picsum.photos/600/400?random=2'
+    },
+    {
+      id: '3',
+      title: 'Mastering Productivity for Remote Work',
+      content: 'Working from home comes with its own set of challenges. Discover proven strategies and tools to stay focused, organized, and maintain a healthy work-life balance.',
+      author: sampleAuthor,
+      authorId: sampleAuthor.uid,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
+      likes: [],
+      imageUrl: 'https://picsum.photos/600/400?random=3'
+    }
+  ];
+};
+
+
+async function getPosts() {
+  try {
+    const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(20));
+    const querySnapshot = await getDocs(postsQuery);
     
-    posts.push({
-      ...postData,
-      id: docSnapshot.id,
-      author,
-    });
+    if (querySnapshot.empty) {
+      return getSamplePosts();
+    }
+
+    const posts: Post[] = [];
+
+    for (const docSnapshot of querySnapshot.docs) {
+      const postData = docSnapshot.data() as Post;
+      const userDocRef = doc(db, "users", postData.authorId);
+      const userDoc = await getDoc(userDocRef);
+      const author = userDoc.exists() ? (userDoc.data() as UserProfile) : { displayName: "Anonymous", photoURL: "", uid: postData.authorId, bio: '' };
+      
+      posts.push({
+        ...postData,
+        id: docSnapshot.id,
+        author,
+      });
+    }
+    
+    return posts;
+  } catch (error) {
+    console.error("Error fetching posts, returning sample posts:", error);
+    return getSamplePosts();
   }
-  
-  return posts;
 }
 
 export default async function Home() {
