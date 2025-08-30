@@ -15,13 +15,15 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
 import { doc, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import type { UserProfile } from "@/lib/types";
+import { updateProfile } from "firebase/auth";
 
 const formSchema = z.object({
   displayName: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -53,17 +55,21 @@ export default function SignupPage() {
       );
       const user = userCredential.user;
       
+      // We need to update the user's auth profile first
       await updateProfile(user, {
         displayName: values.displayName,
       });
-
-      await setDoc(doc(db, "users", user.uid), {
-        uid: user.uid,
-        displayName: values.displayName,
-        email: values.email,
-        bio: "No bio yet.",
-        photoURL: "",
-      });
+      
+      // Then create the user profile document in Firestore
+      const userProfile: UserProfile = {
+          uid: user.uid,
+          displayName: values.displayName,
+          email: user.email!,
+          bio: "No bio yet.",
+          photoURL: user.photoURL || '',
+      };
+      
+      await setDoc(doc(db, "users", user.uid), userProfile);
 
       toast({
         title: "Account Created",
