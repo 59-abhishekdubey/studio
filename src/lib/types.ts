@@ -17,6 +17,7 @@ export interface Post {
   createdAt: Timestamp;
   updatedAt: Timestamp;
   likes: string[];
+  keywords?: string[];
 }
 
 export interface Comment {

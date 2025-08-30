@@ -6,6 +6,7 @@ import * as z from "zod";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -28,6 +29,7 @@ import Image from "next/image";
 const formSchema = z.object({
   title: z.string().min(5, { message: "Title must be at least 5 characters." }),
   content: z.string().min(20, { message: "Content must be at least 20 characters." }),
+  keywords: z.string().optional(),
 });
 
 interface PostFormProps {
@@ -48,6 +50,7 @@ export function PostForm({ post }: PostFormProps) {
     defaultValues: {
       title: post?.title || "",
       content: post?.content || "",
+      keywords: post?.keywords?.join(', ') || '',
     },
   });
 
@@ -88,8 +91,11 @@ export function PostForm({ post }: PostFormProps) {
           imageUrl = "";
       }
 
+      const keywords = values.keywords?.split(',').map(k => k.trim()).filter(Boolean) || [];
+
       const postData = {
         ...values,
+        keywords,
         imageUrl,
         updatedAt: serverTimestamp() as Timestamp,
       };
@@ -138,6 +144,24 @@ export function PostForm({ post }: PostFormProps) {
             </FormItem>
           )}
         />
+
+        <FormField
+            control={form.control}
+            name="keywords"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel className="text-lg">Keywords</FormLabel>
+                <FormControl>
+                    <Input placeholder="Enter keywords (e.g., education, startups, tech)" {...field} />
+                </FormControl>
+                <FormDescription>
+                    Enter 1-3 keywords to help with SEO.
+                </FormDescription>
+                <FormMessage />
+                </FormItem>
+            )}
+        />
+        
         <FormItem>
             <FormLabel className="text-lg">Featured Image</FormLabel>
             <FormControl>

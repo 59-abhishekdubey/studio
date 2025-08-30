@@ -23,7 +23,8 @@ const getSamplePosts = (): Post[] => {
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
       likes: [],
-      imageUrl: 'https://picsum.photos/600/400?random=1'
+      imageUrl: 'https://picsum.photos/600/400?random=1',
+      keywords: ['AI', 'Web Development', 'Future Tech']
     },
     {
       id: '2',
@@ -34,7 +35,8 @@ const getSamplePosts = (): Post[] => {
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
       likes: [],
-      imageUrl: 'https://picsum.photos/600/400?random=2'
+      imageUrl: 'https://picsum.photos/600/400?random=2',
+      keywords: ['CSS', 'Frontend', 'Web Design']
     },
     {
       id: '3',
@@ -45,7 +47,8 @@ const getSamplePosts = (): Post[] => {
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
       likes: [],
-      imageUrl: 'https://picsum.photos/600/400?random=3'
+      imageUrl: 'https://picsum.photos/600/400?random=3',
+      keywords: ['Productivity', 'Remote Work', 'Lifestyle']
     }
   ];
 };
